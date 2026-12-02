@@ -1,3 +1,5 @@
+import { week13 } from './week13.js';
+import { week12 } from './week12.js?v=20261202-refinement';
 import { week11 } from './week11.js?v=20261119-comparison-table';
 import { week10 } from './week10.js?v=20261118-titles';
 import { week09 } from './week09.js?v=20261029-personas';
@@ -244,5 +246,7 @@ export const weeks = [
   },
   week09,
   week10,
-  week11
+  week11,
+  week12,
+  week13
 ];
