@@ -1,6 +1,6 @@
 // Reusable Week selector. New records become links automatically.
-// 02–15 is always shown; records outside that range are included as well.
-export function weekNavigation(weeks, selectedWeek = null, { start = 2, end = 15 } = {}) {
+// 02–14 is always shown; records outside that range are included as well.
+export function weekNavigation(weeks, selectedWeek = null, { start = 2, end = 14 } = {}) {
   const records = new Map(weeks.map(record => [Number(record.week), record]));
   const numbers = [...new Set([
     ...Array.from({ length: Math.max(0, end - start + 1) }, (_, index) => start + index),

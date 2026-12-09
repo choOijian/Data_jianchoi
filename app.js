@@ -1,12 +1,14 @@
+import { week14Detail, bindWeek14 } from './week14-detail.js?v=20261209-final14';
 import { week13Detail, bindWeek13 } from './week13-detail.js?v=20261202-results';
 import { week12Detail, bindWeek12 } from './week12-detail.js?v=20261202-refinement';
 import { week11Detail } from './week11-detail.js?v=20261119-comparison-table';
 import { week10Detail } from './week10-detail.js?v=20261111-single-benchmark';
-import { weeks } from './weeks.js?v=20261202-results';
+import { weeks } from './weeks.js?v=20261209-final14';
 import { profile } from './profile.js';
 import { projects, projectIntroduction } from './projects.js?v=20261015-intro';
-import { weekNavigation } from './week-navigation.js';
+import { weekNavigation } from './week-navigation.js?v=20261209-weeks14';
 const app = document.querySelector('#app');
+let disposeDetail = () => {};
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tags = values => `<span class="tags">${values.map(escape).join(' / ')}</span>`;
 const year = item => escape(item.year || '2026');
@@ -23,11 +25,11 @@ function home() {
   app.innerHTML = `<section class="home"><h1 class="home-title">JIAN<br>ARCHIVE</h1><div class="home-information"><section><h2>ABOUT</h2>${identity()}</section><section><h2>CONTACT</h2><p>Email<br>${contact(profile.email, '[이메일 입력]', true)}</p><p>Instagram<br>${contact(profile.instagram, '[선택 입력]')}</p></section></div></section>`;
 }
 function archive() {
-  const navigation = weekNavigation(weeks).replace(/aria-label="Week (10|11|12|13)"/g, (_, number) => {
+  const navigation = weekNavigation(weeks).replace(/aria-label="Week (10|11|12|13|14)"/g, (_, number) => {
     const label = escape(weeks.find(w => w.week === number).title);
     return `aria-label="Week ${number}: ${label}" title="${label}"`;
   });
-  app.innerHTML = `<section class="page archive-page"><div class="archive-container">${title('ARCHIVE')}${navigation}</div><footer class="archive-footer"><span>DATA VISUALIZATION &amp; INFORMATION DESIGN II</span><span>2026</span></footer></section>`;
+  app.innerHTML = `<section class="page archive-page"><div class="archive-container">${title('ARCHIVE')}${navigation}<figure class="archive-week14"><a href="#week/14" aria-label="WEEK 14 최종 발표 및 과제전"><img src="assets/week14/presentation-cover.jpg" alt="" width="1800" height="1013"><figcaption><span>WEEK 14</span>최종 발표 및 과제전</figcaption></a></figure></div><footer class="archive-footer"><span>DATA VISUALIZATION &amp; INFORMATION DESIGN II</span><span>2026</span></footer></section>`;
 }
 
 function work() {
@@ -38,6 +40,11 @@ function about() {
   app.innerHTML = `<section class="page about-page">${title('ABOUT')}<div class="about-information"><div>${identity()}<p>${escape(profile.location)}</p></div><div><p>Email<br>${contact(profile.email, '[이메일 입력]', true)}</p><p>Instagram<br>${contact(profile.instagram, '[선택 입력]')}</p><p>Portfolio<br>${contact(profile.portfolio, '[포트폴리오 주소 입력]')}</p></div></div></section>`;
 }
 function detail(w) {
+  if (w.content.layout === 'final-outcomes') {
+    app.innerHTML = week14Detail(w, { escape, navigation: weekNavigation(weeks, w.week) });
+    disposeDetail = bindWeek14(app, w);
+    return;
+  }
   if (w.content.layout === 'implemented-website') {
     app.innerHTML = week13Detail(w, { escape, navigation: weekNavigation(weeks, w.week) });
     bindWeek13(app);
@@ -179,7 +186,9 @@ function projectDetail(p) {
   app.innerHTML = `<article class="page detail"><a class="back" href="#work">Back to projects</a><header class="detail-header"><span>${escape(p.category)}</span><h1>${escape(p.title)}</h1><span>${year(p)}</span></header><img class="detail-lead" src="${escape(p.thumbnail)}" alt="${escape(p.title)}"><div class="project-content">${p.description ? `<p>${escape(p.description)}</p>` : ''}${(p.images || []).map(i=>`<figure><img src="${escape(i.image)}" alt="${escape(i.caption || p.title)}" loading="lazy">${i.caption ? `<figcaption>${escape(i.caption)}</figcaption>`:''}</figure>`).join('')}</div></article>`;
 }
 function route() {
-  const sectionLink = /^(?:#week10-section-0[1-8]|#week11-section-0[1-5]|#week12-section-0[1-6]|#week13-section-0[1-8])$/.test(location.hash) ? location.hash : '';
+  disposeDetail();
+  disposeDetail = () => {};
+  const sectionLink = /^(?:#week10-section-0[1-8]|#week11-section-0[1-5]|#week12-section-0[1-6]|#week13-section-0[1-8]|#week14-section-0[1-3])$/.test(location.hash) ? location.hash : '';
   const hash = sectionLink ? sectionLink.split('-')[0].replace('#week', '#week/') : location.hash;
   let page = 'home'; let pageTitle = 'JIAN ARCHIVE';
   if(hash === '#archive'){archive();page='archive';pageTitle='ARCHIVE';}
